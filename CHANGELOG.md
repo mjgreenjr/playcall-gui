@@ -12,6 +12,9 @@ cut only on request: "Unreleased" becomes the next version and `Version` in
 
 ## [Unreleased]
 
+### Fixed
+- NHL games that had finished showed no win-loss records. ESPN labels the overall record "ytd" instead of "total" once an NHL game is final, so it was missed; it is read now.
+
 ## [0.5.0] - 2026-11-02
 
 ### Added

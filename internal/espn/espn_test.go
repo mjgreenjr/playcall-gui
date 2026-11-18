@@ -415,6 +415,25 @@ func TestScoreboardRecordsAndSeries(t *testing.T) {
 	}
 }
 
+func TestRecordFallsBackToYTD(t *testing.T) {
+	// ESPN's NHL scoreboard types a finished game's overall record "ytd".
+	final := Data{"records": []any{
+		map[string]any{"type": "ytd", "summary": "13-7-1"},
+		map[string]any{"type": "home", "summary": "8-4-0"}}}
+	if got := Record(final, "total"); got != "13-7-1" {
+		t.Errorf("ytd fallback: %q", got)
+	}
+	both := Data{"records": []any{
+		map[string]any{"type": "ytd", "summary": "1-1"},
+		map[string]any{"type": "total", "summary": "2-2"}}}
+	if got := Record(both, "total"); got != "2-2" {
+		t.Errorf("total wins: %q", got)
+	}
+	if got := Record(final, "vsconf"); got != "" {
+		t.Errorf("vsconf must not fall back: %q", got)
+	}
+}
+
 type urlRecorder struct{ urls []string }
 
 func (r *urlRecorder) Fetch(_ context.Context, url string) (Data, error) {

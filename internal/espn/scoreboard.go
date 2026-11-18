@@ -98,8 +98,16 @@ func ParseScoreboardEvent(event Data) (g Game, ok bool) {
 
 // Record is a competitor's record summary of one type ("total", "vsconf"),
 // "" if ESPN does not send it. The scoreboard calls the list `records`, the
-// game summary `record`.
+// game summary `record`. ESPN's NHL scoreboard types the overall record "ytd"
+// instead of "total" once a game is final, so "total" falls back to it.
 func Record(competitor Data, typ string) string {
+	if s := recordOfType(competitor, typ); s != "" || typ != "total" {
+		return s
+	}
+	return recordOfType(competitor, "ytd")
+}
+
+func recordOfType(competitor Data, typ string) string {
 	for _, key := range []string{"records", "record"} {
 		for _, r := range List(competitor[key]) {
 			if m := Map(r); Str(m["type"]) == typ {
