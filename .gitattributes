@@ -1,0 +1,8 @@
+# Check text out with LF line endings on every system: the shell hooks need
+# them, gofmt expects them, and the tests compare fixtures and goldens byte for
+# byte.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.jpg binary

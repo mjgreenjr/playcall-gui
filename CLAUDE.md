@@ -11,7 +11,7 @@ Status: the core library and CLI (slices 1-7) are merged and match the Python on
 
 ## Stack
 - Go 1.24+. The core (`internal/...`) and the CLI are stdlib only (net/http, encoding/json, os, time, fmt, flag, log/slog, context). Fyne is allowed only in `cmd/playcall-gui`; ask before adding any other dependency.
-- Target: Linux. A Windows port has been started and is not yet supported or released: `.github/workflows/windows.yml` (run by hand) builds both programs, and the plan is in `ROADMAP.md`. Do not spend time on macOS. Keep OS-specific code (notifications, autostart, opening URLs) behind small interfaces in their own files so another platform can be added later.
+- Target: Linux. A Windows port has been started and is not yet supported or released: `.github/workflows/windows.yml` (run by hand) builds both programs, the plan is in `ROADMAP.md`, and `docs/windows-handoff.md` has the current state and what is unverified (read it before Windows work, and keep it current). Do not spend time on macOS. Keep OS-specific code (notifications, autostart, opening URLs) behind small interfaces in their own files so another platform can be added later.
 - The CLI is a static binary with no runtime dependencies. The GUI needs cgo (Fyne).
 
 ## Reference (load on demand)
