@@ -37,14 +37,13 @@ detail has not been read.
   so it needs a C compiler (MSYS2/MinGW-w64 or Zig) and a build script in
   place of the `Makefile`; toasts need a Windows notifier behind the existing
   sink (Fyne's own notification call is the simplest, without a click action
-  that opens the game page); the window-visibility check needs a stub so it
-  falls back to window focus; and the install steps and README change. None of
-  it can be tested on Linux, so it needs a Windows machine or a GitHub Actions
-  `windows-latest` job, and a look at the rendering. `CLAUDE.md` and the README
-  say Linux only, so those lines change first. About a day, plus testing. Planned soon after the first public release;
-  start with a GitHub Actions `windows-latest` job (free once the repo is
-  public) that builds both programs and runs the tests, then try the exe by
-  hand on Windows.
+  that opens the game page); and the install steps and README change. None of
+  it can be tested on Linux, so it needs a Windows machine or GitHub Actions,
+  and a look at the rendering. About a day, plus testing. Started: a stub
+  leaves the window-visibility check to window focus, and a hand-run GitHub
+  Actions job (`.github/workflows/windows.yml`) builds both programs. Next:
+  try the exe on Windows and run the tests in that job. The README still says
+  Linux only until Windows is supported.
 - **Screenshots in the README:** a game in progress (a header with runners on,
   or a ranked football game), and possibly the settings screen.
 - **A `.desktop` entry and icon** so the GUI starts from a launcher.

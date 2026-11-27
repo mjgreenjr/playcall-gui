@@ -11,7 +11,7 @@ Status: the core library and CLI (slices 1-7) are merged and match the Python on
 
 ## Stack
 - Go 1.24+. The core (`internal/...`) and the CLI are stdlib only (net/http, encoding/json, os, time, fmt, flag, log/slog, context). Fyne is allowed only in `cmd/playcall-gui`; ask before adding any other dependency.
-- Target: Linux only for now. Do not spend time on Windows or macOS. Keep OS-specific code (notifications, autostart, opening URLs) behind small interfaces in their own files so another platform can be added later.
+- Target: Linux. A Windows port has been started and is not yet supported or released: `.github/workflows/windows.yml` (run by hand) builds both programs, and the plan is in `ROADMAP.md`. Do not spend time on macOS. Keep OS-specific code (notifications, autostart, opening URLs) behind small interfaces in their own files so another platform can be added later.
 - The CLI is a static binary with no runtime dependencies. The GUI needs cgo (Fyne).
 
 ## Reference (load on demand)
@@ -74,4 +74,4 @@ The `Makefile` builds and installs both programs (`make`, `make install [PREFIX=
 ## Out of scope
 (`ROADMAP.md` lists ideas for later, some of which, like several games at once, reverse an item below; change this list first if one is taken up.)
 
-- Windows and macOS, following several games at once, shot-clock tracking.
+- macOS, following several games at once, shot-clock tracking.
