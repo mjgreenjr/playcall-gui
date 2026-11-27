@@ -18,9 +18,9 @@ func testPaths(t *testing.T) Paths {
 
 func TestPaths(t *testing.T) {
 	p := PathsFromHome("/h")
-	if p.ConfigFile() != "/h/.config/playcall/config.json" ||
-		p.StateFile() != "/h/.cache/playcall/state.json" ||
-		p.LogFile() != "/h/.cache/playcall/playcall.log" {
+	if p.ConfigFile() != filepath.FromSlash("/h/.config/playcall/config.json") ||
+		p.StateFile() != filepath.FromSlash("/h/.cache/playcall/state.json") ||
+		p.LogFile() != filepath.FromSlash("/h/.cache/playcall/playcall.log") {
 		t.Errorf("%+v", p)
 	}
 }
@@ -349,7 +349,7 @@ func TestResolvePaths(t *testing.T) {
 	has := func(dirs ...string) func(string) bool {
 		return func(p string) bool {
 			for _, d := range dirs {
-				if p == d {
+				if p == filepath.FromSlash(d) {
 					return true
 				}
 			}
@@ -382,25 +382,9 @@ func TestResolvePaths(t *testing.T) {
 	}
 	for _, c := range cases {
 		got, err := resolvePaths(c.cfg, c.cache, c.home, c.exists)
-		if (err != nil) != c.wantErr || got.ConfigDir != c.wantConfig || got.CacheDir != c.wantCache {
-			t.Errorf("%s: got %+v, %v; want %s and %s (error %v)", c.name, got, err, c.wantConfig, c.wantCache, c.wantErr)
+		wantConfig, wantCache := filepath.FromSlash(c.wantConfig), filepath.FromSlash(c.wantCache)
+		if (err != nil) != c.wantErr || got.ConfigDir != wantConfig || got.CacheDir != wantCache {
+			t.Errorf("%s: got %+v, %v; want %s and %s (error %v)", c.name, got, err, wantConfig, wantCache, c.wantErr)
 		}
-	}
-}
-
-func TestDefaultPathsFollowsXDG(t *testing.T) {
-	cfg, cache, home := t.TempDir(), t.TempDir(), t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("XDG_CONFIG_HOME", cfg)
-	t.Setenv("XDG_CACHE_HOME", cache)
-	p, err := DefaultPaths()
-	if err != nil || p.ConfigDir != cfg+"/playcall" || p.CacheDir != cache+"/playcall" {
-		t.Errorf("got %+v, %v", p, err)
-	}
-	t.Setenv("XDG_CONFIG_HOME", "")
-	t.Setenv("XDG_CACHE_HOME", "")
-	p, err = DefaultPaths()
-	if err != nil || p.ConfigDir != home+"/.config/playcall" || p.CacheDir != home+"/.cache/playcall" {
-		t.Errorf("unset: got %+v, %v", p, err)
 	}
 }

@@ -2,6 +2,7 @@
 /playcall.exe
 *.syso
 /playcall-gui
+/playcall-gui.exe
 .claude/.verified_hash
 __pycache__/
 *.pyc

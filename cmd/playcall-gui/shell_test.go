@@ -34,12 +34,23 @@ func (f urlFetcher) Fetch(_ context.Context, url string) (espn.Data, error) {
 
 // useHome points every file the app uses at home: HOME, and the XDG variables
 // that would otherwise override it (a desktop that sets them, as most do, made
-// these tests write the real config file).
+// these tests write the real config file). Windows ignores all three and reads
+// USERPROFILE, APPDATA and LOCALAPPDATA instead, so those are set too.
 func useHome(t *testing.T, home string) {
 	t.Helper()
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(home, ".cache"))
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("APPDATA", filepath.Join(home, ".config"))
+	t.Setenv("LOCALAPPDATA", filepath.Join(home, ".cache"))
+	// Stop before a test can save anywhere else.
+	p, err := core.DefaultPaths()
+	for _, d := range []string{p.ConfigDir, p.CacheDir} {
+		if rel, rerr := filepath.Rel(home, d); err != nil || rerr != nil || !filepath.IsLocal(rel) {
+			t.Fatalf("config would go outside the test's home: %+v, %v", p, err)
+		}
+	}
 }
 
 func TestShellSettingsRoundTrip(t *testing.T) {
