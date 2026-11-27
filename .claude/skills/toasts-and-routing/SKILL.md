@@ -11,6 +11,14 @@ description: The toast contract (omarchy-notification-send) and the adaptive rou
 - If the command fails, `Send` returns an error so the play is retried.
 - `--test-notify` sends one sample toast (title "Test", body "playcall is working") and exits.
 
+## Windows (WindowsToastSink, port in progress)
+- `core.NewToastSink` picks the sink for the system: `ToastSink` everywhere but Windows, `WindowsToastSink` there (`internal/core/wintoast.go`, built and tested on every system).
+- It runs `powershell.exe -NoProfile -NonInteractive -Command <script>`, with no console window. The script is fixed and the notification's XML is the one variable part, in base64. Never put ESPN's text into the script itself. This is why Fyne's `SendNotification` is not used: its Windows version writes the title and text into a PowerShell script with Go quoting.
+- The script registers the app id `playcall` under `HKCU:\Software\Classes\AppUserModelId` if it is missing.
+- Notifications are silent whatever the urgency. Clicking one opens the game page (`activationType="protocol"`, `https://` addresses only).
+- Any failure wraps `ErrNoNotifier`: the play goes to the window, with one WARN in the log.
+- Not yet verified on a Windows desktop: that notifications appear, that a click opens the page, that no console window flashes, and the delay from starting PowerShell for each play.
+
 ### Adaptive routing: UI vs toast (planned)
 - When the Fyne GUI is running, each play event goes to the in-app UI if our window is visible, otherwise to `ToastSink` (system toast). Never both.
 - Wayland does not tell clients which workspace they are on and Fyne has no workspace-visibility API, so detect visibility through Hyprland at event time (polling per play is cheap; do not use the Hyprland event socket):

@@ -284,7 +284,7 @@ func (c *command) sink() core.Sink {
 	if c.opts.dryRun {
 		return core.StdoutSink{W: c.Stdout}
 	}
-	return core.ToastSink{Runner: c.Runner}
+	return core.NewToastSink(c.Runner)
 }
 
 // header is "{SPORT}" or "{SPORT} - {group name}".
@@ -400,7 +400,7 @@ func (c *command) addFavorite(team string) int {
 }
 
 // testNotify sends one sample notification. Like the Python it exits 0 even
-// if the send fails (ToastSink has logged the error).
+// if the send fails (the toast sink has logged the error).
 func (c *command) testNotify(ctx context.Context) int {
 	c.sink().Send(ctx, core.Event{
 		Title: "Test",

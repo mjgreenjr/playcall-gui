@@ -34,17 +34,28 @@ type ExecRunner struct{}
 
 // Run runs name with args.
 func (ExecRunner) Run(ctx context.Context, name string, args ...string) error {
-	return exec.CommandContext(ctx, name, args...).Run()
+	return runCommand(exec.CommandContext(ctx, name, args...))
 }
 
-// ErrNoNotifier means no notification program is available or working:
-// omarchy-notification-send is not installed and notify-send is missing or
-// failed. It is not worth retrying; the GUI shows such plays in the window.
+// ErrNoNotifier means no notification program is available or working: on
+// Linux, omarchy-notification-send is not installed and notify-send is missing
+// or failed; on Windows, the PowerShell script failed. It is not worth
+// retrying; the GUI shows such plays in the window.
 var ErrNoNotifier = errors.New("no notification program available")
 
 // ToastSink shows events as desktop notifications through omarchy-notification-send.
 type ToastSink struct {
 	Runner Runner
+}
+
+// toastBody is a notification's text: the play, and on a baseball pitch the
+// batter after it.
+func toastBody(e Event) string {
+	body := e.BodyText()
+	if e.Batter != "" {
+		body += " · " + e.Batter
+	}
+	return body
 }
 
 // Args builds the arguments for NotifCmd. `--exec` is last, followed by the
@@ -54,14 +65,10 @@ func (ToastSink) Args(e Event) []string {
 	if e.Urgent {
 		urgency = "normal"
 	}
-	body := e.BodyText()
-	if e.Batter != "" {
-		body += " · " + e.Batter
-	}
 	return append([]string{
 		"-u", urgency,
 		"-t", strconv.Itoa(NotifExpireMS),
-		e.MarkedTitle(), body,
+		e.MarkedTitle(), toastBody(e),
 		"--exec",
 	}, strings.Fields("xdg-open "+e.URL)...)
 }
@@ -73,11 +80,7 @@ func (s ToastSink) fallbackArgs(e Event) []string {
 	if e.Urgent {
 		urgency = "normal"
 	}
-	body := e.BodyText()
-	if e.Batter != "" {
-		body += " · " + e.Batter
-	}
-	return []string{"-u", urgency, "-t", strconv.Itoa(NotifExpireMS), "-a", "playcall", e.MarkedTitle(), body}
+	return []string{"-u", urgency, "-t", strconv.Itoa(NotifExpireMS), "-a", "playcall", e.MarkedTitle(), toastBody(e)}
 }
 
 // Send runs NotifCmd, or FallbackNotifCmd when NotifCmd is not installed. A

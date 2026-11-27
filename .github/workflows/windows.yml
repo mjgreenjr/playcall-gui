@@ -25,6 +25,14 @@ jobs:
       - name: Check that it runs
         run: ./playcall.exe --version
 
+      # Whether PowerShell accepts the notification script. Allowed to fail:
+      # the build machine is a server, which may not show notifications.
+      - name: Try the notification script
+        continue-on-error: true
+        env:
+          PLAYCALL_TRY_TOAST: "1"
+        run: go test ./internal/core -run WindowsToast -v
+
       # go build links any .syso in the package folder into the program.
       - name: Add the icon to the GUI
         run: windres -O coff -I cmd/playcall-gui/icon -i cmd/playcall-gui/icon/icon.rc -o cmd/playcall-gui/rsrc_windows_amd64.syso
