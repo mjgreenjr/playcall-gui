@@ -33,9 +33,9 @@ ESPN's text out of the script itself (see the `toasts-and-routing` skill).
 
 Open questions found on Windows:
 
-- `test-notify` exits 0 and prints nothing when the script fails, because the
-  Windows sink logs at DEBUG. That command exists to check notifications, so
-  it should probably say so at ERROR.
+- Fixed: `test-notify` now logs a failed script at ERROR (it still exits 0).
+  `TestTestNotifyNothingInstalledIsAnError` in `toast_other_test.go` covers
+  the Linux side and has not run on Linux yet.
 - `test-notify --dry-run` still prints `Exec: xdg-open ...` on Windows.
 
 ## Setting up

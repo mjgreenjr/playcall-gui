@@ -400,13 +400,18 @@ func (c *command) addFavorite(team string) int {
 }
 
 // testNotify sends one sample notification. Like the Python it exits 0 even
-// if the send fails (the toast sink has logged the error).
+// if the send fails. A sink logs most failures at ERROR itself, but not
+// ErrNoNotifier (DEBUG, since the GUI shows the play instead), which this
+// command exists to report.
 func (c *command) testNotify(ctx context.Context) int {
-	c.sink().Send(ctx, core.Event{
+	err := c.sink().Send(ctx, core.Event{
 		Title: "Test",
 		Body:  "playcall is working",
 		URL:   espn.GamePageURL(sports.DefaultSport, "999999999"),
 	})
+	if errors.Is(err, core.ErrNoNotifier) {
+		slog.Error(fmt.Sprintf("Failed to send notification: %v", err))
+	}
 	return exitOK
 }
 

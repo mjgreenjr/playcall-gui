@@ -4,7 +4,9 @@ package main
 
 import (
 	"fmt"
+	"os/exec"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -31,6 +33,19 @@ func TestTestNotifyFailureStillExitsZero(t *testing.T) {
 	}
 	if want := []string{"ERROR Failed to send notification: executable file not found"}; !reflect.DeepEqual(h.logs, want) {
 		t.Errorf("log %q, want %q", h.logs, want)
+	}
+}
+
+// With no notification program at all the sink logs only at DEBUG, so
+// test-notify reports it, once.
+func TestTestNotifyNothingInstalledIsAnError(t *testing.T) {
+	h := newHarness(t)
+	h.runner.err = exec.ErrNotFound
+	if code := h.run(t, "test-notify"); code != 0 {
+		t.Errorf("exit %d, want 0", code)
+	}
+	if len(h.logs) != 1 || !strings.HasPrefix(h.logs[0], "ERROR Failed to send notification: no notification program available") {
+		t.Errorf("log %q", h.logs)
 	}
 }
 

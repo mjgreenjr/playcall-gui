@@ -31,6 +31,11 @@ func TestTestNotifyFailureStillExitsZero(t *testing.T) {
 	if code := h.run(t, "test-notify"); code != 0 {
 		t.Errorf("exit %d, want 0", code)
 	}
+	// The sink logs this only at DEBUG; test-notify must say so.
+	want := "ERROR Failed to send notification: no notification program available (Windows notification: executable file not found)"
+	if len(h.logs) != 1 || h.logs[0] != want {
+		t.Errorf("log %q, want [%q]", h.logs, want)
+	}
 }
 
 func TestFollowOnceSendsToasts(t *testing.T) {

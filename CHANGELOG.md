@@ -15,6 +15,9 @@ cut only on request: "Unreleased" becomes the next version and `Version` in
 ### Added
 - An app icon, a scoreboard. On Linux it appears on the window under X11; Wayland desktops take icons from a desktop entry, which playcall does not install yet.
 
+### Fixed
+- `playcall test-notify` said nothing when no notification program was installed; it now logs the failure as an error. It still exits 0.
+
 ## [0.5.2] - 2026-11-27
 
 ### Fixed
