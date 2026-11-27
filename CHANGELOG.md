@@ -12,6 +12,10 @@ cut only on request: "Unreleased" becomes the next version and `Version` in
 
 ## [Unreleased]
 
+### Fixed
+- College football halftime shows its countdown again, and the header turns to "Halftime" as soon as the half's last row arrives. ESPN renamed that row from "End Period" to "End of Half" in early November, so it was missed.
+- Men's college basketball: the halftime countdown is 16:00, up from 14:30, which usually ran out well before play resumed (501 games, 2026-11-02 to 22).
+
 ## [0.5.1] - 2026-11-17
 
 ### Fixed

@@ -59,9 +59,9 @@ func (r footballPlays) Message(p espn.Data) Message {
 	}
 }
 
-// footballHalftime reports whether p ends the first half. NFL has a dedicated
-// "End of Half" type; college football uses the plain "End Period" type, so
-// the second period is the half there.
+// footballHalftime reports whether p ends the first half: the "End of Half"
+// type (the NFL's, and college football's since early November 2026), or the
+// 2nd period's plain "End Period", which college used before that.
 func footballHalftime(p espn.Data) bool {
 	switch playType(p) {
 	case "End of Half":
@@ -497,13 +497,13 @@ func endsGame(p espn.Data) bool {
 }
 
 // halfOver is true for the play that ends the first half: the NFL's End of
-// Half, college's End Period of the 2nd quarter.
+// Half; for college either of the rows footballHalftime knows.
 func halfOver(sport string, p espn.Data) bool {
 	switch {
 	case sport == "nfl":
 		return strings.EqualFold(playType(p), "End of Half")
 	case sport == "cfb":
-		return strings.EqualFold(playType(p), "End Period") && espn.Str(espn.Map(p["period"])["number"]) == "2"
+		return footballHalftime(p)
 	}
 	return false
 }

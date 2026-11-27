@@ -823,6 +823,9 @@ func TestHalftimeEnds(t *testing.T) {
 	if got := halftimeEnds("cfb", feed("STATUS_HALFTIME", quarter(1, "2026-10-12T01:00:00Z"), quarter(2, "2026-10-12T01:47:26Z"))); !got.Equal(start.Add(cfbHalftime)) {
 		t.Errorf("college halftime: got %v", got)
 	}
+	if got := halftimeEnds("cfb", feed("STATUS_HALFTIME", half("End of Half", "2026-10-12T01:47:26Z"))); !got.Equal(start.Add(cfbHalftime)) {
+		t.Errorf("college halftime from End of Half: got %v", got)
+	}
 	if got := halftimeEnds("nfl", feed("STATUS_HALFTIME", half("Pass", "2026-10-12T01:40:00Z"), half("End of Half", "2026-10-12T01:47:26Z"))); !got.Equal(want) {
 		t.Errorf("halftime: got %v, want %v", got, want)
 	}
@@ -838,16 +841,15 @@ func TestHalftimeEnds(t *testing.T) {
 		t.Errorf("college basketball halftime: got %v", got)
 	}
 	for name, got := range map[string]time.Time{
-		"NBA first quarter":          halftimeEnds("nba", feed("STATUS_HALFTIME", quarter(1, "2026-11-03T00:36:41Z"))),
-		"NBA third quarter":          halftimeEnds("nba", feed("STATUS_HALFTIME", quarter(3, "2026-11-03T01:49:53Z"))),
-		"cbb second half":            halftimeEnds("cbb", feed("STATUS_HALFTIME", quarter(2, "2026-11-01T16:58:07Z"))),
-		"NBA not at halftime":        halftimeEnds("nba", feed("STATUS_IN_PROGRESS", quarter(2, "2026-11-03T01:07:15Z"))),
-		"not halftime":               halftimeEnds("nfl", feed("STATUS_IN_PROGRESS", half("End of Half", "2026-10-12T01:47:26Z"))),
-		"college has no End of Half": halftimeEnds("cfb", feed("STATUS_HALFTIME", half("End of Half", "2026-10-12T01:47:26Z"))),
-		"college first quarter":      halftimeEnds("cfb", feed("STATUS_HALFTIME", quarter(1, "2026-10-12T01:47:26Z"))),
-		"baseball":                   halftimeEnds("mlb", feed("STATUS_HALFTIME", half("End of Half", "2026-10-12T01:47:26Z"))),
-		"no end play":                halftimeEnds("nfl", feed("STATUS_HALFTIME", half("Pass", "2026-10-12T01:40:00Z"))),
-		"no stamp":                   halftimeEnds("nfl", feed("STATUS_HALFTIME", half("End of Half", ""))),
+		"NBA first quarter":     halftimeEnds("nba", feed("STATUS_HALFTIME", quarter(1, "2026-11-03T00:36:41Z"))),
+		"NBA third quarter":     halftimeEnds("nba", feed("STATUS_HALFTIME", quarter(3, "2026-11-03T01:49:53Z"))),
+		"cbb second half":       halftimeEnds("cbb", feed("STATUS_HALFTIME", quarter(2, "2026-11-01T16:58:07Z"))),
+		"NBA not at halftime":   halftimeEnds("nba", feed("STATUS_IN_PROGRESS", quarter(2, "2026-11-03T01:07:15Z"))),
+		"not halftime":          halftimeEnds("nfl", feed("STATUS_IN_PROGRESS", half("End of Half", "2026-10-12T01:47:26Z"))),
+		"college first quarter": halftimeEnds("cfb", feed("STATUS_HALFTIME", quarter(1, "2026-10-12T01:47:26Z"))),
+		"baseball":              halftimeEnds("mlb", feed("STATUS_HALFTIME", half("End of Half", "2026-10-12T01:47:26Z"))),
+		"no end play":           halftimeEnds("nfl", feed("STATUS_HALFTIME", half("Pass", "2026-10-12T01:40:00Z"))),
+		"no stamp":              halftimeEnds("nfl", feed("STATUS_HALFTIME", half("End of Half", ""))),
 	} {
 		if !got.IsZero() {
 			t.Errorf("%s: got %v, want none", name, got)
@@ -1029,11 +1031,13 @@ func TestHalftimeFromEndOfHalfRow(t *testing.T) {
 		period, statusPer  int
 		want               bool
 	}{
-		"cfb End Period of the 2nd, status behind": {"cfb", "End Period", "STATUS_IN_PROGRESS", 2, 2, true},
-		"nfl End of Half, status behind":           {"nfl", "End of Half", "STATUS_IN_PROGRESS", 2, 2, true},
-		"cfb End Period of the 1st":                {"cfb", "End Period", "STATUS_IN_PROGRESS", 1, 1, false},
-		"cfb status already in the 3rd":            {"cfb", "End Period", "STATUS_IN_PROGRESS", 2, 3, false},
-		"cfb ordinary play":                        {"cfb", "Rush", "STATUS_IN_PROGRESS", 2, 2, false},
+		"cfb End Period of the 2nd, status behind":   {"cfb", "End Period", "STATUS_IN_PROGRESS", 2, 2, true},
+		"cfb End of Half, status behind":             {"cfb", "End of Half", "STATUS_IN_PROGRESS", 2, 2, true},
+		"nfl End of Half, status behind":             {"nfl", "End of Half", "STATUS_IN_PROGRESS", 2, 2, true},
+		"cfb End Period of the 1st":                  {"cfb", "End Period", "STATUS_IN_PROGRESS", 1, 1, false},
+		"cfb status already in the 3rd":              {"cfb", "End Period", "STATUS_IN_PROGRESS", 2, 3, false},
+		"cfb End of Half, status already in the 3rd": {"cfb", "End of Half", "STATUS_IN_PROGRESS", 2, 3, false},
+		"cfb ordinary play":                          {"cfb", "Rush", "STATUS_IN_PROGRESS", 2, 2, false},
 	} {
 		data := espn.Data{"header": espn.Data{"competitions": []any{espn.Data{
 			"status": espn.Data{"displayClock": "0:00", "period": json.Number(strconv.Itoa(c.statusPer)),
