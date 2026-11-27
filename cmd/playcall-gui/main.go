@@ -109,6 +109,7 @@ func run() int {
 	// The ID is also the Wayland app_id (class in hyprctl); without one Fyne
 	// makes up "missing-id-<time>", which changes on every launch.
 	s.app = app.NewWithID("playcall-gui") // before any widget: they read the theme from it
+	setAppIcon(s.app)                     // before the window, which takes it
 	s.focus.attach(s.app)
 	if paths, err := core.DefaultPaths(); err == nil {
 		s.logos = newLogoCache(filepath.Join(paths.CacheDir, "logos"), func(f func()) { fyne.Do(f) })

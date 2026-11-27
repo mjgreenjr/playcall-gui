@@ -46,7 +46,8 @@ detail has not been read.
   Linux only until Windows is supported.
 - **Screenshots in the README:** a game in progress (a header with runners on,
   or a ranked football game), and possibly the settings screen.
-- **A `.desktop` entry and icon** so the GUI starts from a launcher.
+- **A `.desktop` entry** so the GUI starts from a launcher, with the icon in
+  `cmd/playcall-gui/icon/`.
 
 Golf and tennis each need their own research, a fixture, goldens and the
 `add-sport` skill before any promise.

@@ -1,0 +1,3 @@
+// The Windows program's icon. GLFW gives a window the icon resource with this
+// name, and Explorer shows it for the .exe.
+GLFW_ICON ICON "icon.ico"

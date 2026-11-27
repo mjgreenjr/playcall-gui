@@ -25,6 +25,10 @@ jobs:
       - name: Check that it runs
         run: ./playcall.exe --version
 
+      # go build links any .syso in the package folder into the program.
+      - name: Add the icon to the GUI
+        run: windres -O coff -I cmd/playcall-gui/icon -i cmd/playcall-gui/icon/icon.rc -o cmd/playcall-gui/rsrc_windows_amd64.syso
+
       # Fyne needs cgo; the runner image has gcc. -H=windowsgui keeps a console
       # window from opening with the app.
       - name: Build the GUI
