@@ -9,8 +9,9 @@ Keep it current, and delete it once Windows is supported.
 | Piece | Commit | State |
 |---|---|---|
 | Build workflow (`.github/workflows/windows.yml`, run by hand) and `visible_windows.go` | `56aa2dd` | One run succeeded (both programs built). The GUI starts on Windows and a live college basketball game page looked right. |
-| App icon (`cmd/playcall-gui/icon/`, `GLFW_ICON` resource) | `7ef51b2` | Never built for Windows. The workflow's `windres` step has not run. |
-| Notifications (`internal/core/wintoast.go`, `notify_windows.go`) | `d3ca6d1` | Compiles and passes `go vet` when cross-compiled. The PowerShell script has never run. |
+| App icon (`cmd/playcall-gui/icon/`, `GLFW_ICON` resource) | `7ef51b2` | Built locally with WinLibs `windres`; shows in the title bar, taskbar and File Explorer. The workflow's `windres` step has still not run. |
+| Notifications (`internal/core/wintoast.go`, `notify_windows.go`) | `d3ca6d1` | The script runs (about 0.8 s per notification), shows under "playcall", and a click opens the browser. Not yet tried on a live game. |
+| Tests | `a4d1273` | `go test ./...` and the verify hook pass on Windows, goldens included. |
 
 The released version is 0.5.2, which is Linux only. `CHANGELOG.md` has an
 "Unreleased" entry for the icon.
@@ -19,22 +20,34 @@ The released version is 0.5.2, which is Linux only. `CHANGELOG.md` has an
 
 Notifications:
 
-- [ ] The real script runs: `$env:PLAYCALL_TRY_TOAST='1'; go test ./internal/core -run WindowsToast -v`
-- [ ] `.\playcall.exe test-notify` shows a "Test" notification from "playcall" (a failure is logged only at DEBUG, in `%LocalAppData%\playcall\playcall.log`).
-- [ ] Clicking it opens a browser. The test event's game number is made up.
+- [x] The real script runs: `$env:PLAYCALL_TRY_TOAST='1'; go test ./internal/core -run WindowsToast -v`
+- [x] `.\playcall.exe test-notify` shows a "Test" notification from "playcall" (a failure is logged only at DEBUG, in `%LocalAppData%\playcall\playcall.log`).
+- [x] Clicking it opens a browser. The test event's game number is made up.
 - [ ] Following a live game with another window focused: notifications arrive, no console window flashes, and the delay is acceptable (each one starts PowerShell).
 - [ ] With the game window focused, plays stay in the window.
 
 The script registers `HKCU\Software\Classes\AppUserModelId\playcall`. Keep
 ESPN's text out of the script itself (see the `toasts-and-routing` skill).
 
-Icon: title bar, taskbar and File Explorer, at the machine's display scaling.
+- [x] Icon: title bar, taskbar and File Explorer, at the machine's display scaling.
+
+Open questions found on Windows:
+
+- `test-notify` exits 0 and prints nothing when the script fails, because the
+  Windows sink logs at DEBUG. That command exists to check notifications, so
+  it should probably say so at ERROR.
+- `test-notify --dry-run` still prints `Exec: xdg-open ...` on Windows.
 
 ## Setting up
 
 - Go (`winget install GoLang.Go`) and Git for Windows, whose Git Bash runs the hooks.
 - A MinGW-w64 gcc on `PATH` for the GUI (Fyne needs cgo). It brings `windres`.
-- `jq`, which both hooks in `.claude/hooks/` call.
+  `winget install BrechtSanders.WinLibs.POSIX.UCRT` works.
+- `jq`, which both hooks in `.claude/hooks/` call: `winget install jqlang.jq`.
+- winget adds both to the user `PATH`; restart Claude Code (and terminals)
+  afterwards, or the hooks will not find them. Without gcc on `PATH` Go quietly
+  turns cgo off, and the GUI fails with "build constraints exclude all Go files"
+  in `go-gl`.
 
 Build, from the repo root in PowerShell:
 
@@ -47,14 +60,11 @@ go build -trimpath -ldflags "-H=windowsgui" -o playcall-gui.exe ./cmd/playcall-g
 
 ## Known obstacles
 
-The tests have never run on Windows. Expect the verification hook to fail until
-this is sorted:
-
-- `cmd/playcall-gui/router_test.go` has `TestHyprVisible`, which uses Linux-only
-  code (`hyprVisible`, `hyprOutput`), so the GUI's tests will not compile. Move
-  that test to a `visible_linux_test.go`.
-- Other tests may assume Linux paths or programs. A golden difference is a bug
-  in the code, never a reason to edit a golden.
+- On Windows `os.UserConfigDir` reads `%AppData%` and ignores `HOME` and the
+  XDG variables. A test that saves config must use `useHome` (which also sets
+  `USERPROFILE`, `APPDATA` and `LOCALAPPDATA`, and stops if the config would
+  land outside the test's home); before `a4d1273` the GUI shell tests wrote the
+  real `%AppData%\playcall\config.json`.
 - The Stop hook has a 120 second timeout (`.claude/settings.json`), which a
   first Fyne build can exceed. Run `/verify` or a build once beforehand.
 
