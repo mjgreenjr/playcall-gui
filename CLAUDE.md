@@ -11,7 +11,7 @@ Status: the core library and CLI (slices 1-7) are merged and match the Python on
 
 ## Stack
 - Go 1.24+. The core (`internal/...`) and the CLI are stdlib only (net/http, encoding/json, os, time, fmt, flag, log/slog, context). Fyne is allowed only in `cmd/playcall-gui`; ask before adding any other dependency.
-- Target: Linux. A Windows port has been started and is not yet supported or released: `.github/workflows/windows.yml` (run by hand) builds both programs, the plan is in `ROADMAP.md`, and `docs/windows-handoff.md` has the current state and what is unverified (read it before Windows work, and keep it current). Do not spend time on macOS. Keep OS-specific code (notifications, autostart, opening URLs) behind small interfaces in their own files so another platform can be added later.
+- Targets: Linux and Windows (since 0.6.0). After changing shared or Windows code, the other system must still pass: `.github/workflows/windows.yml` (run by hand, `gh workflow run windows.yml`, once pushed) builds and tests on Windows. Do not spend time on macOS. Keep OS-specific code (notifications, autostart, opening URLs) behind small interfaces in their own files so another platform can be added later.
 - The CLI is a static binary with no runtime dependencies. The GUI needs cgo (Fyne).
 
 ## Reference (load on demand)
@@ -25,6 +25,8 @@ The long reference sections live in skills, so they do not sit in every session.
 - `add-sport`: how to add a sport.
 
 ## Testing (short)
+On Windows `os.UserConfigDir` ignores `HOME` and the XDG variables, so a test that saves config must use `useHome`, or it writes the real one. The Stop hook's 120 second timeout can be too short for a first Fyne build; run a build or `/verify` once beforehand.
+
 `go test ./...` (through `/verify`) compares against `test/golden/`, which the Python reference generated: never edit or regenerate those by hand, and a diff is a bug in the Go unless the Python was wrong (say so and ask). Tests must not need the network or `omarchy-notification-send`. `--dry-run` never touches systemd, state or the service; `--once` never writes state; `--mock <fixture.json>` reads a local file. Details: the `golden-tests` skill.
 
 ## Commands

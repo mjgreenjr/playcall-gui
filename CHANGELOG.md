@@ -14,8 +14,14 @@ cut only on request: "Unreleased" becomes the next version and `Version` in
 
 ## [0.6.0] - 2026-11-27
 
+The Windows entries were written after the release; the code is in the `v0.6.0` tag.
+
 ### Added
-- An app icon, a scoreboard. On Linux it appears on the window under X11; Wayland desktops take icons from a desktop entry, which playcall does not install yet.
+- Windows support, tested on Windows 11 and built from source (see the README). The CLI and the GUI keep their config under `%AppData%\playcall` and their state, caches and log under `%LocalAppData%\playcall`.
+- Windows notifications, shown through PowerShell under the name "playcall". They are silent, and a click opens the game's ESPN page. The first one registers that name under `HKCU\Software\Classes\AppUserModelId\playcall`.
+- The Windows GUI combines each poll's routine plays into one notification, because Windows shows one at a time; urgent and game-ending plays are sent at once.
+- On Windows, a focused game window gets the plays and an unfocused one gets notifications.
+- An app icon, a scoreboard. Windows shows it in the title bar, taskbar and File Explorer when the build includes the icon resource. On Linux it appears on the window under X11; Wayland desktops take icons from a desktop entry, which playcall does not install yet.
 
 ### Fixed
 - `playcall test-notify` said nothing when no notification program was installed; it now logs the failure as an error. It still exits 0.

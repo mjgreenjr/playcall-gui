@@ -31,16 +31,6 @@ detail has not been read.
   October events). The tour runs from January to November, with the season
   resuming in January, around the Australian summer swing and then the
   Australian Open.
-- **Windows.** The CLI and the core already cross-compile for Windows
-  (`GOOS=windows go build ./cmd/playcall` works, and the config and cache
-  folders use Go's standard locations). The GUI is the work: Fyne needs cgo,
-  so it needs a C compiler (MSYS2/MinGW-w64 or Zig); and the install steps and
-  README change. None of it can be tested on Linux, so it needs a Windows
-  machine or GitHub Actions. Started: a hand-run GitHub Actions job
-  (`.github/workflows/windows.yml`) builds both programs, the GUI starts on
-  Windows, routing goes by window focus, and notifications are written. Next:
-  check notifications on Windows and run all the tests in that job. The README
-  still says Linux only until Windows is supported.
 - **Screenshots in the README:** a game in progress (a header with runners on,
   or a ranked football game), and possibly the settings screen.
 - **A `.desktop` entry** so the GUI starts from a launcher, with the icon in

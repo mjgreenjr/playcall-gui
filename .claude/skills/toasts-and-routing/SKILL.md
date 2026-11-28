@@ -11,7 +11,7 @@ description: The toast contract (omarchy-notification-send) and the adaptive rou
 - If the command fails, `Send` returns an error so the play is retried.
 - `--test-notify` sends one sample toast (title "Test", body "playcall is working") and exits.
 
-## Windows (WindowsToastSink, port in progress)
+## Windows (WindowsToastSink)
 - `core.NewToastSink` picks the sink for the system: `ToastSink` everywhere but Windows, `WindowsToastSink` there (`internal/core/wintoast.go`, built and tested on every system).
 - It runs `powershell.exe -NoProfile -NonInteractive -Command <script>`, with no console window. The script is fixed and the notification's XML is the one variable part, in base64. Never put ESPN's text into the script itself. This is why Fyne's `SendNotification` is not used: its Windows version writes the title and text into a PowerShell script with Go quoting.
 - The script registers the app id `playcall` under `HKCU:\Software\Classes\AppUserModelId` if it is missing.

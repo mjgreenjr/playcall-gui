@@ -43,7 +43,7 @@ unofficial and undocumented, so it can change without notice.
 
 ## Platform
 
-Linux only for now. This is what has actually been run, and what has not:
+Linux and Windows. This is what has actually been run, and what has not:
 
 | Setup | Status |
 | --- | --- |
@@ -51,9 +51,12 @@ Linux only for now. This is what has actually been run, and what has not:
 | Clean Ubuntu 24.04 container, Xvfb (X11), no Hyprland: tests and both builds pass; the GUI follows a mock game; with no notification program the plays go to the window with one warning in the log; with `notify-send` and `dunst` unfocused plays toast and are also in the window; window focus decides window or toast, with and without `openbox` | Tested on 2026-10-12 (fixtures only, no live game) |
 | The CLI (`list`, `teams`, `follow`, the terminal feed) | Run on both of the above, with and without `--out` |
 | GNOME, KDE, Sway and other desktops, any Wayland session but Hyprland | Not tested. The focus-based routing should work, but nobody has seen it |
-| Windows, macOS | Not supported, not tested |
+| Windows 11: tests pass; GUI on live games, notifications with click-to-open, window-or-notification routing by focus, icon | Tested on 2026-11-27 |
+| Windows 10 | Not tested |
+| macOS | Not supported, not tested |
 
-How the pieces pick what to use:
+How the pieces pick what to use on Linux (see [Windows](#windows) for the
+differences there):
 
 | Feature | Uses |
 | --- | --- |
@@ -68,8 +71,9 @@ other platforms can be added later.
 ## Install
 
 There is no package or download yet: you build it from source. You need Go 1.24
-or newer. The GUI also needs cgo and Fyne's system libraries (a C compiler plus
-OpenGL and windowing headers; see
+or newer. These steps are for Linux; [Windows](#windows) has its own. The GUI
+also needs cgo and Fyne's system libraries (a C compiler plus OpenGL and
+windowing headers; see
 [Fyne's prerequisites](https://docs.fyne.io/started/)). On Debian or Ubuntu
 that is `gcc libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev
 wayland-protocols`; the Wayland headers are needed to build even on X11,
@@ -99,6 +103,54 @@ go build -o playcall-gui ./cmd/playcall-gui  # GUI, needs cgo
 
 The GUI does not add itself to a launcher: start it from a terminal, or point a
 launcher entry or key binding at `playcall-gui`.
+
+## Windows
+
+You need Go, Git and, for the GUI, a MinGW-w64 gcc (Fyne needs cgo), which also
+provides `windres`. With winget:
+
+```powershell
+winget install GoLang.Go
+winget install Git.Git
+winget install BrechtSanders.WinLibs.POSIX.UCRT
+```
+
+Open a new terminal afterwards so the new `PATH` applies. Then, in PowerShell:
+
+```powershell
+git clone https://github.com/mjgreenjr/playcall-gui.git
+cd playcall-gui
+go build -o playcall.exe ./cmd/playcall
+windres -O coff -I cmd/playcall-gui/icon -i cmd/playcall-gui/icon/icon.rc -o cmd/playcall-gui/rsrc_windows_amd64.syso
+$env:CGO_ENABLED='1'
+go build -trimpath -ldflags "-H=windowsgui" -o playcall-gui.exe ./cmd/playcall-gui
+```
+
+The first GUI build takes several minutes. The `windres` line adds the icon and
+can be skipped. If the GUI build fails with "build constraints exclude all Go
+files" in `go-gl`, gcc is not on `PATH`. There is no installer: run the `.exe`
+files from wherever you keep them.
+
+`.\playcall.exe test-notify` shows a sample notification.
+
+What differs from Linux:
+
+- Notifications are shown through PowerShell under the name "playcall", which
+  is registered for your user account the first time. They are silent, and a
+  click opens the game's ESPN page. If they cannot be shown, the plays stay in
+  the window and the log says why.
+- Windows shows one notification at a time, so the GUI combines each poll's
+  routine plays into one; hover over it to see them all. Scoring plays,
+  turnovers and other urgent plays, and the end of the game, are sent at once.
+  The CLI sends one notification per play.
+- Routing goes by focus only: a game window that is visible but not focused
+  still gets notifications.
+- `--dry-run` prints `Exec: xdg-open ...` on Windows too. That is the Linux
+  click command, kept so the output is the same everywhere; a real Windows
+  notification opens the page itself.
+- Files are under `%AppData%\playcall` (`config.json`) and
+  `%LocalAppData%\playcall` (state, caches and `playcall.log`), in place of the
+  folders listed under [Files](#files).
 
 ## Use
 
@@ -180,6 +232,10 @@ text.
 ```sh
 .claude/hooks/verify.sh < /dev/null   # gofmt, go vet, go build, go test
 ```
+
+On Windows run it in Git Bash, with `jq` installed
+(`winget install jqlang.jq`). The `windows` GitHub Actions workflow, started by
+hand, builds and tests on Windows.
 
 Tests need neither the network nor a notification daemon. Golden files in
 `test/golden/` pin the exact output for every fixture; see `.claude/skills/golden-tests/SKILL.md` for the rules around them and
