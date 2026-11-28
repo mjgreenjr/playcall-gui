@@ -24,7 +24,7 @@ Notifications:
 - [x] `.\playcall.exe test-notify` shows a "Test" notification from "playcall" (a failure is logged only at DEBUG, in `%LocalAppData%\playcall\playcall.log`).
 - [x] Clicking it opens a browser. The test event's game number is made up.
 - [x] Following a live game with another window focused: notifications arrive, no console window flashes, and with combined notifications they keep up with the window (a burst of 9 substitutions came as one, not a 45 second queue).
-- [ ] With the game window focused, plays stay in the window.
+- [x] With the game window focused, plays stay in the window.
 
 The script registers `HKCU\Software\Classes\AppUserModelId\playcall`. Keep
 ESPN's text out of the script itself (see the `toasts-and-routing` skill).
