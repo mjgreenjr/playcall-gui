@@ -13,8 +13,8 @@ Keep it current, and delete it once Windows is supported.
 | Notifications (`internal/core/wintoast.go`, `notify_windows.go`) | `d3ca6d1` | The script runs (about 0.8 s per notification), shows under "playcall", and a click opens the browser. On a live game: no console flash; bursts trailed the window, which the combining below should fix. |
 | Tests | `a4d1273` | `go test ./...` and the verify hook pass on Windows, goldens included. |
 
-The released version is 0.5.2, which is Linux only. `CHANGELOG.md` has an
-"Unreleased" entry for the icon.
+The released version is 0.6.0 (the icon and the `test-notify` fix), which is
+Linux only.
 
 ## To check on Windows
 
@@ -83,7 +83,7 @@ go build -trimpath -ldflags "-H=windowsgui" -o playcall-gui.exe ./cmd/playcall-g
 
 1. Run all the tests in the Windows workflow.
 2. Update the README (it says Linux only), `CLAUDE.md`, `TODO.md` and `ROADMAP.md`.
-3. Add the changelog entry for Windows. This is a minor release (0.6.0).
+3. Add the changelog entry for Windows. This is a minor release (0.7.0).
 
 ## Working rules
 

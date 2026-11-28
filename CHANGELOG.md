@@ -12,6 +12,8 @@ cut only on request: "Unreleased" becomes the next version and `Version` in
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-27
+
 ### Added
 - An app icon, a scoreboard. On Linux it appears on the window under X11; Wayland desktops take icons from a desktop entry, which playcall does not install yet.
 
