@@ -23,7 +23,7 @@ Notifications:
 - [x] The real script runs: `$env:PLAYCALL_TRY_TOAST='1'; go test ./internal/core -run WindowsToast -v`
 - [x] `.\playcall.exe test-notify` shows a "Test" notification from "playcall" (a failure is logged only at DEBUG, in `%LocalAppData%\playcall\playcall.log`).
 - [x] Clicking it opens a browser. The test event's game number is made up.
-- [ ] Following a live game with another window focused: notifications arrive, no console window flashes (checked), and the delay is acceptable (each one starts PowerShell). Recheck the delay with combined notifications.
+- [x] Following a live game with another window focused: notifications arrive, no console window flashes, and with combined notifications they keep up with the window (a burst of 9 substitutions came as one, not a 45 second queue).
 - [ ] With the game window focused, plays stay in the window.
 
 The script registers `HKCU\Software\Classes\AppUserModelId\playcall`. Keep
@@ -40,7 +40,7 @@ Open questions found on Windows:
 - Windows shows one notification banner at a time (any app), so bursts of
   plays trailed the window. The GUI on Windows now combines each poll's
   routine plays into one notification (`core.ToastBatch`; see the
-  `toasts-and-routing` skill). Not yet watched on a live game. List it in the
+  `toasts-and-routing` skill). Checked on a live game. List it in the
   Windows changelog entry.
 - Routing on Windows goes by focus only (`visible_windows.go` is a stub): a
   game window that is on screen but not focused still gets notifications.
