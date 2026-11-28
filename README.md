@@ -146,7 +146,9 @@ What differs from Linux:
 - The GUI sends plays to its window while at least half of the window shows,
   and to notifications when it is minimized, on another virtual desktop, or
   more than half covered by other windows or off the screen. Focus does not
-  matter.
+  matter. A screen counts even when nobody is looking at it: a window on a
+  virtual display that a remote-desktop program (RustDesk, for one) adds, but
+  that you are not viewing, still gets the plays.
 - `--dry-run` prints `Exec: xdg-open ...` on Windows too. That is the Linux
   click command, kept so the output is the same everywhere; a real Windows
   notification opens the page itself.
