@@ -20,7 +20,7 @@ description: The toast contract (omarchy-notification-send) and the adaptive rou
 - Verified on Windows 11: notifications appear, a click opens the page, no console window flashes, and each one takes about 0.8 s (one PowerShell per notification).
 - Windows shows one banner at a time, for every app (tested with playcall's id and PowerShell's): later ones wait until the current one closes (about 5 s, or when dismissed), so a burst of plays trailed the window by many seconds. The GUI on Windows therefore wraps the sink in `core.ToastBatch` (`cmd/playcall-gui/toast_windows.go`): urgent and `Ending` events go at once, the rest of a poll is held until `EndPoll` (`core.PollEnder`, which the poller calls after a poll's plays and before the final event, and the router passes on) and sent as one notification (`CombineToasts`: the newest play's title, then "N plays" and each play, newest first). Held plays reach the window at once. The banner shows the count line and about three plays; hovering over it expands it to all of them. Linux and the CLI still send one toast per play.
 
-### Adaptive routing: UI vs toast (planned)
+### Adaptive routing: UI vs toast
 - When the Fyne GUI is running, each play event goes to the in-app UI if our window is visible, otherwise to `ToastSink` (system toast). Never both.
 - Wayland does not tell clients which workspace they are on and Fyne has no workspace-visibility API, so detect visibility through Hyprland at event time (polling per play is cheap; do not use the Hyprland event socket):
   1. `hyprctl clients -j`: find our window by PID (`os.Getpid()` matches the client's `pid`; more robust than class/title), read `workspace.id`, `mapped`, `hidden`.
