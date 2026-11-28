@@ -36,7 +36,11 @@ Open questions found on Windows:
 - Fixed: `test-notify` now logs a failed script at ERROR (it still exits 0).
   `TestTestNotifyNothingInstalledIsAnError` in `toast_other_test.go` covers
   the Linux side and has not run on Linux yet.
-- `test-notify --dry-run` still prints `Exec: xdg-open ...` on Windows.
+- Left as is: `--dry-run` (including `test-notify --dry-run`) prints
+  `Exec: xdg-open ...` on Windows too, since that output matches the goldens
+  byte for byte. The README's Windows section should say that `--dry-run`
+  shows the Linux click command and that a Windows notification opens the
+  page itself.
 - Windows shows one notification banner at a time (any app), so bursts of
   plays trailed the window. The GUI on Windows now combines each poll's
   routine plays into one notification (`core.ToastBatch`; see the
