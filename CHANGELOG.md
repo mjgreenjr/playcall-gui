@@ -12,6 +12,8 @@ cut only on request: "Unreleased" becomes the next version and `Version` in
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-28
+
 ### Changed
 - On Windows, the GUI decides between its window and notifications by whether the window can be seen, not by focus: plays stay in the window while at least half of it shows, even when another window has focus, and go to notifications when it is minimized, on another virtual desktop, or mostly covered.
 
