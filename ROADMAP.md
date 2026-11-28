@@ -64,7 +64,7 @@ Golf and tennis each need their own research, a fixture, goldens and the
   `github.com/<owner>/<repo>` while the module is named `playcall`; renaming
   it is a tag-worthy change, and the old Python repository's fate is part of
   the same decision). Window visibility on Sway and other compositors (only
-  Hyprland is checked directly; elsewhere it falls back to window focus).
+  Hyprland and Windows are checked directly; elsewhere it falls back to window focus).
   College football's halftime status and the Top 25 list, still to confirm on
   a game day.
 

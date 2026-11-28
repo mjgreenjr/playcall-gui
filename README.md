@@ -51,7 +51,7 @@ Linux and Windows. This is what has actually been run, and what has not:
 | Clean Ubuntu 24.04 container, Xvfb (X11), no Hyprland: tests and both builds pass; the GUI follows a mock game; with no notification program the plays go to the window with one warning in the log; with `notify-send` and `dunst` unfocused plays toast and are also in the window; window focus decides window or toast, with and without `openbox` | Tested on 2026-10-12 (fixtures only, no live game) |
 | The CLI (`list`, `teams`, `follow`, the terminal feed) | Run on both of the above, with and without `--out` |
 | GNOME, KDE, Sway and other desktops, any Wayland session but Hyprland | Not tested. The focus-based routing should work, but nobody has seen it |
-| Windows 11: tests pass; GUI on live games, notifications with click-to-open, window-or-notification routing by focus, icon | Tested on 2026-11-27 |
+| Windows 11: tests pass; GUI on live games, notifications with click-to-open, window-or-notification routing by visibility (minimized, another virtual desktop, covered), icon | Tested on 2026-11-27 |
 | Windows 10 | Not tested |
 | macOS | Not supported, not tested |
 
@@ -61,7 +61,7 @@ differences there):
 | Feature | Uses |
 | --- | --- |
 | Toasts | `omarchy-notification-send`; if it is not installed, `notify-send` (no click-to-open); if neither works, the window alone and one warning in the log |
-| Window-or-toast routing | Hyprland (`hyprctl`) when it answers; otherwise a window with focus counts as visible and one without gets toasts |
+| Window-or-toast routing | Hyprland (`hyprctl`) when it answers; otherwise a window with focus counts as visible and one without gets toasts. Windows checks the window itself (see Windows below) |
 | Files | `$XDG_CONFIG_HOME` and `$XDG_CACHE_HOME` (see Files below) |
 | Autostart | Not built. `playcall resume` can run from a systemd user unit that you write yourself; the CLI does not create one |
 
@@ -143,8 +143,10 @@ What differs from Linux:
   routine plays into one; hover over it to see them all. Scoring plays,
   turnovers and other urgent plays, and the end of the game, are sent at once.
   The CLI sends one notification per play.
-- Routing goes by focus only: a game window that is visible but not focused
-  still gets notifications.
+- The GUI sends plays to its window while at least half of the window shows,
+  and to notifications when it is minimized, on another virtual desktop, or
+  more than half covered by other windows or off the screen. Focus does not
+  matter.
 - `--dry-run` prints `Exec: xdg-open ...` on Windows too. That is the Linux
   click command, kept so the output is the same everywhere; a real Windows
   notification opens the page itself.
