@@ -354,9 +354,11 @@ func (p *Poller) Poll(ctx context.Context) (Outcome, error) {
 			}
 		}
 		if err := p.save(); err != nil {
+			p.endPoll(ctx)
 			return out, err
 		}
 	}
+	p.endPoll(ctx)
 	// --once is a standalone check: save is a no-op for it.
 	if err := p.save(); err != nil {
 		return out, err
@@ -419,6 +421,16 @@ func firstText(a, b any) string {
 		return espn.ScoreText(a)
 	}
 	return espn.Str(b)
+}
+
+// endPoll tells a sink that holds plays back (PollEnder) that this poll's
+// plays have all been sent.
+func (p *Poller) endPoll(ctx context.Context) {
+	if pe, ok := p.Sink.(PollEnder); ok {
+		if err := pe.EndPoll(ctx); err != nil {
+			slog.Debug("End of poll", "game", p.State.GameID, "err", err)
+		}
+	}
 }
 
 // sendFinal sends the end-of-game event ("ATL 24 · Final · NO 21"). It

@@ -142,3 +142,26 @@ func TestRouterToastsOnlyTheFirstClosingEvent(t *testing.T) {
 		t.Errorf("other game and a play: %d toasts, want 3", toast.n)
 	}
 }
+
+func TestRouterEndPollSendsHeldToasts(t *testing.T) {
+	win, toast := &countSink{}, &countSink{}
+	r := routerSink{win: win, toast: &core.ToastBatch{Sink: toast}, noToast: new(sync.Once),
+		Visible: func(context.Context) (bool, error) { return false, nil }}
+	ctx := context.Background()
+	for _, id := range []string{"1", "2", "3"} {
+		if err := r.Send(ctx, core.Event{PlayID: id}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if win.n != 3 || toast.n != 0 {
+		t.Fatalf("before EndPoll: window %d, toasts %d", win.n, toast.n)
+	}
+	if err := r.EndPoll(ctx); err != nil || toast.n != 1 {
+		t.Errorf("EndPoll: toasts %d, %v", toast.n, err)
+	}
+	// A toast sink that holds nothing back has nothing to end.
+	plain := routerSink{win: win, toast: toast}
+	if err := plain.EndPoll(ctx); err != nil || toast.n != 1 {
+		t.Errorf("plain sink: toasts %d, %v", toast.n, err)
+	}
+}

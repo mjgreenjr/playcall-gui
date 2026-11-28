@@ -91,15 +91,35 @@ func (r routerSink) Send(ctx context.Context, e core.Event) error {
 		if !errors.Is(err, core.ErrNoNotifier) {
 			return err
 		}
-		if r.noToast != nil {
-			r.noToast.Do(func() { slog.Warn("No notification program works; plays go to the window only", "err", err) })
-		}
+		r.warnNoToast(err)
 	}
 	r.ended.record(e)
 	return r.win.Send(ctx, e)
+}
+
+// EndPoll passes the end of a poll on to a toast sink that holds plays back
+// (core.ToastBatch, on Windows). Those plays are already in the window.
+func (r routerSink) EndPoll(ctx context.Context) error {
+	pe, ok := r.toast.(core.PollEnder)
+	if !ok {
+		return nil
+	}
+	err := pe.EndPoll(ctx)
+	if errors.Is(err, core.ErrNoNotifier) {
+		r.warnNoToast(err)
+	}
+	return err
+}
+
+// warnNoToast says once that toasts do not work here.
+func (r routerSink) warnNoToast(err error) {
+	if r.noToast != nil {
+		r.noToast.Do(func() { slog.Warn("No notification program works; plays go to the window only", "err", err) })
+	}
 }
 
 func (r routerSink) Status(s core.GameStatus) { r.win.Status(s) }
 
 var _ core.Sink = routerSink{}
 var _ core.StatusSink = routerSink{}
+var _ core.PollEnder = routerSink{}

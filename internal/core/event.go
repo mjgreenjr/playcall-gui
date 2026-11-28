@@ -86,6 +86,15 @@ type Sink interface {
 	Send(ctx context.Context, e Event) error
 }
 
+// PollEnder is a Sink that wants to know when a poll has sent its plays, so it
+// can deliver what it held back (ToastBatch). The poller calls EndPoll once
+// per poll that fetched the game, after the plays and before the final event.
+// Its error is the sink's to report: the plays it held were already counted
+// as sent.
+type PollEnder interface {
+	EndPoll(ctx context.Context) error
+}
+
 // StdoutSink prints events the way the Python --dry-run does.
 type StdoutSink struct {
 	W io.Writer

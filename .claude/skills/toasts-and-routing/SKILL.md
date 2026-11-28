@@ -17,7 +17,8 @@ description: The toast contract (omarchy-notification-send) and the adaptive rou
 - The script registers the app id `playcall` under `HKCU:\Software\Classes\AppUserModelId` if it is missing.
 - Notifications are silent whatever the urgency. Clicking one opens the game page (`activationType="protocol"`, `https://` addresses only).
 - Any failure wraps `ErrNoNotifier`: the play goes to the window, with one WARN in the log.
-- Not yet verified on a Windows desktop: that notifications appear, that a click opens the page, that no console window flashes, and the delay from starting PowerShell for each play.
+- Verified on Windows 11: notifications appear, a click opens the page, no console window flashes, and each one takes about 0.8 s (one PowerShell per notification).
+- Windows shows one banner at a time, for every app (tested with playcall's id and PowerShell's): later ones wait until the current one closes (about 5 s, or when dismissed), so a burst of plays trailed the window by many seconds. The GUI on Windows therefore wraps the sink in `core.ToastBatch` (`cmd/playcall-gui/toast_windows.go`): urgent and `Ending` events go at once, the rest of a poll is held until `EndPoll` (`core.PollEnder`, which the poller calls after a poll's plays and before the final event, and the router passes on) and sent as one notification (`CombineToasts`: the newest play's title, then "N plays" and each play, newest first). Held plays reach the window at once. The banner shows the count line and about three plays. Linux and the CLI still send one toast per play.
 
 ### Adaptive routing: UI vs toast (planned)
 - When the Fyne GUI is running, each play event goes to the in-app UI if our window is visible, otherwise to `ToastSink` (system toast). Never both.

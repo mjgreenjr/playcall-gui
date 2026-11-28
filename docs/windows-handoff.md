@@ -10,7 +10,7 @@ Keep it current, and delete it once Windows is supported.
 |---|---|---|
 | Build workflow (`.github/workflows/windows.yml`, run by hand) and `visible_windows.go` | `56aa2dd` | One run succeeded (both programs built). The GUI starts on Windows and a live college basketball game page looked right. |
 | App icon (`cmd/playcall-gui/icon/`, `GLFW_ICON` resource) | `7ef51b2` | Built locally with WinLibs `windres`; shows in the title bar, taskbar and File Explorer. The workflow's `windres` step has still not run. |
-| Notifications (`internal/core/wintoast.go`, `notify_windows.go`) | `d3ca6d1` | The script runs (about 0.8 s per notification), shows under "playcall", and a click opens the browser. Not yet tried on a live game. |
+| Notifications (`internal/core/wintoast.go`, `notify_windows.go`) | `d3ca6d1` | The script runs (about 0.8 s per notification), shows under "playcall", and a click opens the browser. On a live game: no console flash; bursts trailed the window, which the combining below should fix. |
 | Tests | `a4d1273` | `go test ./...` and the verify hook pass on Windows, goldens included. |
 
 The released version is 0.5.2, which is Linux only. `CHANGELOG.md` has an
@@ -23,7 +23,7 @@ Notifications:
 - [x] The real script runs: `$env:PLAYCALL_TRY_TOAST='1'; go test ./internal/core -run WindowsToast -v`
 - [x] `.\playcall.exe test-notify` shows a "Test" notification from "playcall" (a failure is logged only at DEBUG, in `%LocalAppData%\playcall\playcall.log`).
 - [x] Clicking it opens a browser. The test event's game number is made up.
-- [ ] Following a live game with another window focused: notifications arrive, no console window flashes, and the delay is acceptable (each one starts PowerShell).
+- [ ] Following a live game with another window focused: notifications arrive, no console window flashes (checked), and the delay is acceptable (each one starts PowerShell). Recheck the delay with combined notifications.
 - [ ] With the game window focused, plays stay in the window.
 
 The script registers `HKCU\Software\Classes\AppUserModelId\playcall`. Keep
@@ -37,6 +37,13 @@ Open questions found on Windows:
   `TestTestNotifyNothingInstalledIsAnError` in `toast_other_test.go` covers
   the Linux side and has not run on Linux yet.
 - `test-notify --dry-run` still prints `Exec: xdg-open ...` on Windows.
+- Windows shows one notification banner at a time (any app), so bursts of
+  plays trailed the window. The GUI on Windows now combines each poll's
+  routine plays into one notification (`core.ToastBatch`; see the
+  `toasts-and-routing` skill). Not yet watched on a live game. List it in the
+  Windows changelog entry.
+- Routing on Windows goes by focus only (`visible_windows.go` is a stub): a
+  game window that is on screen but not focused still gets notifications.
 
 ## Setting up
 
