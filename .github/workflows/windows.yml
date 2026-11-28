@@ -1,5 +1,4 @@
-# Builds the Windows programs on a GitHub-hosted Windows machine. Windows is
-# not a supported platform yet; this is for trying the build. Started by hand:
+# Builds and tests playcall on a GitHub-hosted Windows machine. Started by hand:
 # the Actions tab, or `gh workflow run windows.yml`. The .exe files are the
 # run's "playcall-windows" artifact.
 name: windows
@@ -43,6 +42,15 @@ jobs:
         env:
           CGO_ENABLED: "1"
         run: go build -trimpath -ldflags "-H=windowsgui" -o playcall-gui.exe ./cmd/playcall-gui
+
+      # The goldens are compared byte for byte (.gitattributes keeps them LF).
+      - name: Vet and test
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          go vet ./...
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          go test ./...
 
       - uses: actions/upload-artifact@v7
         with:
